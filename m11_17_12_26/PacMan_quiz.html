@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Αξιολόγησης: Unity 2D Mini Pac-Man (30 Ερωτήσεις)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        header {
+            text-align: center;
+            border-bottom: 3px solid #facc15;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            margin: 0;
+            color: #0f172a;
+            font-size: 1.8rem;
+        }
+        header p {
+            color: #475569;
+            margin: 8px 0 0;
+        }
+        .question-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #3b82f6;
+            border-radius: 8px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            transition: all 0.2s ease;
+        }
+        .question-card.correct {
+            border-left-color: #16a34a;
+            background-color: #f0fdf4;
+        }
+        .question-card.incorrect {
+            border-left-color: #dc2626;
+            background-color: #fef2f2;
+        }
+        .question-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            color: #0f172a;
+        }
+        code {
+            background-color: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 0.92em;
+            color: #b91c1c;
+        }
+        .options label {
+            display: block;
+            padding: 8px 12px;
+            margin: 6px 0;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .options label:hover {
+            background: #eff6ff;
+        }
+        .options input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.1);
+        }
+        .feedback {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.93rem;
+        }
+        .feedback.show {
+            display: block;
+        }
+        .feedback.ok {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+        .feedback.err {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .actions {
+            text-align: center;
+            margin-top: 35px;
+        }
+        button {
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        button.reset-btn {
+            background-color: #64748b;
+        }
+        button.reset-btn:hover {
+            background-color: #475569;
+        }
+        #result-box {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            background: #0f172a;
+            color: #ffffff;
+        }
+        #result-box h2 {
+            margin: 0 0 10px;
+            color: #facc15;
+            font-size: 1.7rem;
+        }
+        #result-box p {
+            font-size: 1.15rem;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🎮 Quiz Αξιολόγησης: Unity 2D Mini Pac-Man</h1>
+        <p>Απάντησε και στις 30 ερωτήσεις πολλαπλής επιλογής και πάτησε «Υποβολή» στο τέλος για να δεις τη βαθμολογία σου.</p>
+    </header>
+
+    <form id="quiz-form"></form>
+
+    <div class="actions">
+        <button type="button" onclick="gradeQuiz()">Υποβολή & Βαθμολογία</button>
+        <button type="button" class="reset-btn" onclick="resetQuiz()">Επανάληψη Quiz</button>
+    </div>
+
+    <div id="result-box">
+        <h2 id="score-title"></h2>
+        <p id="score-details"></p>
+        <p id="score-message"></p>
+    </div>
+</div>
+
+<script>
+const questions = [
+    {
+        q: "1. Πού πρέπει να αποθηκεύονται τα αρχεία εικόνων (.png) και ήχου (.wav) ώστε να αποτελούν μέρος του έργου της Unity;",
+        opts: [
+            "Στην Επιφάνεια Εργασίας (Desktop)",
+            "Μέσα στον φάκελο Assets του project",
+            "Μέσα στον φάκελο Temp των Windows",
+            "Οπουδήποτε στον σκληρό δίσκο χωρίς εισαγωγή"
+        ],
+        ans: 1,
+        exp: "Όλοι οι πόροι (sprites, audio, scripts) πρέπει να βρίσκονται στον φάκελο Assets του project ώστε να διαχειρίζονται σωστά από τη Unity."
+    },
+    {
+        q: "2. Σε τι ρύθμιση πρέπει να οριστεί το Texture Type μιας εικόνας .png για να χρησιμοποιηθεί ως 2D χαρακτήρας;",
+        opts: [
+            "Default",
+            "Normal Map",
+            "Sprite (2D and UI)",
+            "Cursor"
+        ],
+        ans: 2,
+        exp: "Σε 2D έργα, οι εικόνες ορίζονται ως Sprite (2D and UI) ώστε να μπορούν να τοποθετηθούν σε SpriteRenderer."
+    },
+    {
+        q: "3. Τι συμβαίνει αν μειώσουμε την τιμή Pixels Per Unit (PPU) ενός sprite από 100 σε 50 (με Scale = 1, 1);",
+        opts: [
+            "Το αντικείμενο εμφανίζεται διπλάσιο σε μέγεθος στη σκηνή",
+            "Το αντικείμενο γίνεται αόρατο",
+            "Το αντικείμενο εμφανίζεται μισό σε μέγεθος",
+            "Αλλάζει η ταχύτητα κίνησής του"
+        ],
+        ans: 0,
+        exp: "Λιγότερα pixels ανά μονάδα μέτρησης (Unity unit) σημαίνουν ότι η ίδια εικόνα καλύπτει περισσότερες μονάδες χώρου, άρα φαίνεται μεγαλύτερη."
+    },
+    {
+        q: "4. Γιατί σύρουμε ΜΟΝΟ ΕΝΑ sprite του Pac-Man στο παράθυρο Hierarchy στην αρχή;",
+        opts: [
+            "Επειδή η Unity δεν επιτρέπει πάνω από ένα sprite ανά σκηνή",
+            "Επειδή αν σύρουμε δύο μαζί, η Unity ζητά να δημιουργήσει αυτόματα New Animation (.anim)",
+            "Επειδή το δεύτερο sprite διαγράφεται αυτόματα",
+            "Για να μην αυξηθεί η βαρύτητα"
+        ],
+        ans: 1,
+        exp: "Η επιλογή πολλαπλών sprites κατά το σύρσιμο ενεργοποιεί τον οδηγό δημιουργίας Animation Clip, ενώ εμείς κάνουμε εναλλαγή μέσω κώδικα."
+    },
+    {
+        q: "5. Ποιος είναι ο ρόλος της εντολής <code>sr.flipX = true;</code> στον κώδικα του Pac-Man;",
+        opts: [
+            "Περιστρέφει τον Pac-Man ανάποδα (πάνω-κάτω)",
+            "Καθρεφτίζει οριζόντια το sprite ώστε να κοιτάει αριστερά",
+            "Εξαφανίζει το sprite από την οθόνη",
+            "Διπλασιάζει την ταχύτητα του παίκτη"
+        ],
+        ans: 1,
+        exp: "Η ιδιότητα flipX αντιστρέφει οριζόντια την εικόνα στον άξονα X, επιτρέποντάς μας να χρησιμοποιούμε τα ίδια sprites για αριστερά και δεξιά."
+    },
+    {
+        q: "6. Αν η Main Camera είναι Orthographic με Size = 5 και αναλογία 16:9, ποια είναι τα οριζόντια όρια (άξονας X) της οθόνης;",
+        opts: [
+            "Από -5 έως +5",
+            "Από -8.88 έως +8.88",
+            "Από 0 έως 1920",
+            "Από -16 έως +16"
+        ],
+        ans: 1,
+        exp: "Το οριζόντιο όριο υπολογίζεται ως Size × (16/9) = 5 × 1.777 ≈ 8.88, οπότε η οθόνη εκτείνεται από -8.88 έως +8.88."
+    },
+    {
+        q: "7. Τι επιτυγχάνει η συνάρτηση <code>Mathf.Clamp(pos.x, -xLimit, xLimit)</code>;",
+        opts: [
+            "Περιορίζει την τιμή της θέσης X αυστηρά ανάμεσα στο -xLimit και το +xLimit",
+            "Επαναφέρει τον παίκτη στο κέντρο (0,0)",
+            "Παράγει έναν τυχαίο αριθμό",
+            "Στρογγυλοποιεί τη θέση σε ακέραιο αριθμό"
+        ],
+        ans: 0,
+        exp: "Η Mathf.Clamp «κλειδώνει» μια τιμή μέσα σε ένα ελάχιστο και μέγιστο όριο, εμποδίζοντας τον Pac-Man να βγει εκτός κάμερας."
+    },
+    {
+        q: "8. Γιατί πολλαπλασιάζουμε την ταχύτητα κίνησης με το <code>Time.deltaTime</code> μέσα στην <code>Update()</code>;",
+        opts: [
+            "Για να κινείται πιο γρήγορα σε αργούς υπολογιστές",
+            "Για να είναι η κίνηση ομαλή και ανεξάρτητη από τα FPS (καρέ ανά δευτερόλεπτο)",
+            "Για να σταματάει η κίνηση όταν πατάμε πλήκτρο",
+            "Επειδή η C# δεν επιτρέπει πολλαπλασιασμό float χωρίς αυτό"
+        ],
+        ans: 1,
+        exp: "Το Time.deltaTime είναι ο χρόνος που μεσολάβησε από το προηγούμενο frame, εξασφαλίζοντας σταθερή ταχύτητα σε κάθε υπολογιστή."
+    },
+    {
+        q: "9. Τι επιστρέφει η εντολή <code>Input.GetAxisRaw(\"Horizontal\")</code> όταν πατάμε το αριστερό βελάκι ή το πλήκτρο A;",
+        opts: [
+            "1",
+            "0",
+            "-1",
+            "0.5"
+        ],
+        ans: 2,
+        exp: "Επιστρέφει -1 για αριστερά, +1 για δεξιά και 0 όταν δεν πατιέται κανένα οριζόντιο πλήκτρο."
+    },
+    {
+        q: "10. Γιατί ρυθμίζουμε το Rigidbody 2D του Pac-Man ως <code>Kinematic</code>;",
+        opts: [
+            "Για να πέφτει προς τα κάτω λόγω βαρύτητας",
+            "Για να ανιχνεύονται συγκρούσεις Trigger χωρίς να επηρεάζεται από βαρύτητα ή φυσικές ωθήσεις",
+            "Για να μην μπορεί να κινηθεί καθόλου",
+            "Για να παίζει ήχους"
+        ],
+        ans: 1,
+        exp: "Το Kinematic σώμα ελέγχεται αποκλειστικά από τον κώδικά μας (Transform) χωρίς να το τραβάει η βαρύτητα προς τα κάτω."
+    },
+    {
+        q: "11. Ποια ρύθμιση πρέπει να είναι ενεργοποιημένη στον Circle Collider 2D ώστε να καλείται η μέθοδος <code>OnTriggerEnter2D</code>;",
+        opts: [
+            "Used By Effector",
+            "Is Trigger",
+            "Auto Tiling",
+            "Freeze Rotation"
+        ],
+        ans: 1,
+        exp: "Όταν είναι τσεκαρισμένο το Is Trigger, ο collider λειτουργεί ως αισθητήρας διέλευσης και ενεργοποιεί την OnTriggerEnter2D."
+    },
+    {
+        q: "12. Τι είναι το Prefab στη Unity (όπως το <code>Pellet</code>);",
+        opts: [
+            "Ένα αρχείο ήχου υψηλής ποιότητας",
+            "Ένα αποθηκευμένο πρότυπο αντικειμένου (GameObject) με όλα τα components του, έτοιμο για κλωνοποίηση",
+            "Μια ρύθμιση της κάμερας",
+            "Ένα είδος γραμματοσειράς UI"
+        ],
+        ans: 1,
+        exp: "Το Prefab επιτρέπει στον Spawner να δημιουργεί απεριόριστα πανομοιότυπα αντίγραφα (clones) κατά τη διάρκεια του παιχνιδιού."
+    },
+    {
+        q: "13. Ποια εντολή δημιουργεί δυναμικά ένα νέο αντίγραφο του pellet μέσα στη σκηνή;",
+        opts: [
+            "Destroy(pelletPrefab);",
+            "Instantiate(pelletPrefab, spawnPos, Quaternion.identity);",
+            "GetComponent<Pellet>();",
+            "CreateObject(pelletPrefab);"
+        ],
+        ans: 1,
+        exp: "Η Instantiate κλωνοποιεί το Prefab στη συγκεκριμένη θέση (spawnPos) και περιστροφή (Quaternion.identity = καμία περιστροφή)."
+    },
+    {
+        q: "14. Τι κάνει η εντολή <code>InvokeRepeating(nameof(SpawnPellet), 0.5f, 0.8f);</code>;",
+        opts: [
+            "Καλεί τη SpawnPellet μία φορά μετά από 0.8 δευτερόλεπτα",
+            "Ξεκινά μετά από 0.5 δευτερόλεπτα και καλεί τη SpawnPellet επαναλαμβανόμενα κάθε 0.8 δευτερόλεπτα",
+            "Σταματάει την εκτέλεση του παιχνιδιού για 0.5 δευτερόλεπτα",
+            "Διαγράφει τον Spawner"
+        ],
+        ans: 1,
+        exp: "Η InvokeRepeating προγραμματίζει περιοδική κλήση μιας μεθόδου με αρχική καθυστέρηση (0.5s) και σταθερό διάστημα επανάληψης (0.8s)."
+    },
+    {
+        q: "15. Γιατί στο script <code>FallingPellet.cs</code> ελέγχουμε <code>if (transform.position.y < -6f) Destroy(gameObject);</code>;",
+        opts: [
+            "Για να κερδίζει πόντους ο παίκτης όταν χάνει ένα pellet",
+            "Για να διαγράφονται τα pellets που βγήκαν εκτός οθόνης και να μην καταναλώνουν άσκοπα μνήμη RAM",
+            "Για να επιστρέφουν στην κορυφή της οθόνης",
+            "Για να αλλάζουν χρώμα"
+        ],
+        ans: 1,
+        exp: "Χωρίς καταστροφή (Destroy), χιλιάδες αόρατα αντικείμενα θα συνέχιζαν να πέφτουν επ' άπειρον επιβαρύνοντας την απόδοση."
+    },
+    {
+        q: "16. Τι ελέγχει η συνθήκη <code>if (other.CompareTag(\"Pellet\"))</code>;",
+        opts: [
+            "Αν το όνομα του αρχείου εικόνας είναι Pellet",
+            "Αν το αντικείμενο με το οποίο συγκρούστηκε ο Pac-Man φέρει την ετικέτα (Tag) \"Pellet\"",
+            "Αν το σκορ είναι ίσο με 10",
+            "Αν πατήθηκε το πλήκτρο P"
+        ],
+        ans: 1,
+        exp: "Η CompareTag συγκρίνει με ασφάλεια και ταχύτητα το Tag του αντικειμένου που εισήλθε στον Trigger Collider."
+    },
+    {
+        q: "17. Ποιος είναι ο σκοπός της δήλωσης <code>public static GameManager instance;</code>;",
+        opts: [
+            "Να επιτρέπει σε άλλα scripts να καλούν εύκολα μεθόδους του GameManager (π.χ. AddScore) μέσω του GameManager.instance",
+            "Να δημιουργεί 10 αντίγραφα του GameManager",
+            "Να κρύβει το σκορ από τον παίκτη",
+            "Να αποθηκεύει το παιχνίδι στον δίσκο"
+        ],
+        ans: 0,
+        exp: "Πρόκειται για το σχεδιαστικό πρότυπο Singleton, που δίνει άμεση καθολική πρόσβαση στο μοναδικό στιγμιότυπο του GameManager."
+    },
+    {
+        q: "18. Τι ακριβώς κάνει η εντολή <code>Time.timeScale = 0f;</code> όταν συμπληρωθούν 100 πόντοι;",
+        opts: [
+            "Κλείνει το παράθυρο της Unity",
+            "Παγώνει τον χρόνο του παιχνιδιού (σταματούν κινήσεις, Time.deltaTime και InvokeRepeating), ενώ το UI παραμένει ενεργό",
+            "Διαγράφει όλα τα scripts",
+            "Μηδενίζει το σκορ του παίκτη"
+        ],
+        ans: 1,
+        exp: "Το Time.timeScale = 0f λειτουργεί ως παύση (Pause) του χρόνου προσομοίωσης, επιτρέποντας όμως την εμφάνιση του WinPanel."
+    },
+    {
+        q: "19. Ποιο namespace απαιτείται στην κορυφή του <code>GameManager.cs</code> για να χρησιμοποιήσουμε τον τύπο <code>TextMeshProUGUI</code>;",
+        opts: [
+            "using System.IO;",
+            "using TMPro;",
+            "using UnityEngine.Audio;",
+            "using UnityEditor;"
+        ],
+        ans: 1,
+        exp: "Τα στοιχεία κειμένου TextMeshPro ανήκουν στη βιβλιοθήκη (namespace) TMPro."
+    },
+    {
+        q: "20. Γιατί εμφανίζεται το σφάλμα <code>CS0103: The name 'GameManager' does not exist in the current context</code>;",
+        opts: [
+            "Επειδή η κάμερα δεν έχει Audio Listener",
+            "Επειδή το PlayerCatcher καλεί το GameManager πριν δημιουργηθεί/αποθηκευτεί σωστά το αρχείο GameManager.cs",
+            "Επειδή το sprite είναι πολύ μεγάλο",
+            "Επειδή το Volume είναι στο 0"
+        ],
+        ans: 1,
+        exp: "Αν το αρχείο GameManager.cs δεν υπάρχει ακόμα ή η κλάση μέσα του έχει διαφορετικό όνομα, ο compiler δεν το αναγνωρίζει."
+    },
+    {
+        q: "21. Τι προκαλεί το σφάλμα <code>Can't add script behaviour. The script needs to derive from MonoBehaviour!</code>;",
+        opts: [
+            "Το όνομα του αρχείου .cs δεν ταυτίζεται με το όνομα της κλάσης (public class ...) ή υπάρχει compile error",
+            "Λείπει το AudioSource από την κάμερα",
+            "Το παιχνίδι τρέχει σε 16:9",
+            "Ο Pac-Man δεν έχει Tag"
+        ],
+        ans: 0,
+        exp: "Στη Unity το όνομα του αρχείου (π.χ. PlayerCatcher.cs) πρέπει να είναι 100% όμοιο με το όνομα της κλάσης που κληρονομεί από MonoBehaviour."
+    },
+    {
+        q: "22. Ποια μέθοδο του <code>AudioSource</code> προτιμάμε για ηχητικά εφέ συλλογής αντικειμένων και γιατί;",
+        opts: [
+            "Play(), γιατί σταματάει όλους τους άλλους ήχους",
+            "PlayOneShot(eatSound), γιατί επιτρέπει την επικάλυψη ήχων χωρίς να κόβεται ο προηγούμενος αν φαγωθούν 2 pellets γρήγορα",
+            "Stop(), για να μηδενίζει την ένταση",
+            "Pause(), για να καθυστερεί τον ήχο"
+        ],
+        ans: 1,
+        exp: "Η PlayOneShot αναπαράγει το AudioClip μία φορά επιτρέποντας πολλαπλούς ταυτόχρονους ήχους στο ίδιο AudioSource."
+    },
+    {
+        q: "23. Γιατί πρέπει να είναι ΞΕΤΣΕΚΑΡΙΣΜΕΝΟ το <code>Play On Awake</code> στο AudioSource του Pac-Man;",
+        opts: [
+            "Για να μην ακούγεται ο ήχος συλλογής μόλις ξεκινάει το παιχνίδι",
+            "Για να παίζει ο ήχος σε επανάληψη (Loop)",
+            "Για να αυξηθεί η ένταση",
+            "Για να λειτουργεί το Rigidbody2D"
+        ],
+        ans: 0,
+        exp: "Με ενεργό το Play On Awake, το AudioSource θα έπαιζε αμέσως μόλις φορτώσει η σκηνή."
+    },
+    {
+        q: "24. Σε ποια τιμή πρέπει να βρίσκεται το <code>Spatial Blend</code> του AudioSource σε ένα 2D παιχνίδι;",
+        opts: [
+            "1 (3D)",
+            "0 (2D)",
+            "0.5",
+            "100"
+        ],
+        ans: 1,
+        exp: "Στη θέση 0 (2D) ο ήχος ακούγεται καθαρά στην πλήρη έντασή του ανεξάρτητα από την απόσταση στον άξονα Z της κάμερας."
+    },
+    {
+        q: "25. Ποιο component πρέπει να υπάρχει υποχρεωτικά στη Main Camera (ή σε ένα αντικείμενο της σκηνής) για να ακούγεται οποιοσδήποτε ήχος;",
+        opts: [
+            "Audio Mixer",
+            "Audio Listener",
+            "Sprite Renderer",
+            "Canvas Scaler"
+        ],
+        ans: 1,
+        exp: "Το Audio Listener λειτουργεί ως το «μικρόφωνο/αυτί» της σκηνής που συλλαμβάνει τους ήχους από τα Audio Sources."
+    },
+    {
+        q: "26. Αν όλα τα components ήχου είναι σωστά αλλά δεν ακούγεται τίποτα στο Play Mode, ποιο κουμπί στην πάνω μπάρα του παραθύρου Game πρέπει να ελέγξουμε;",
+        opts: [
+            "Maximize On Play",
+            "Mute Audio",
+            "Gizmos",
+            "Stats"
+        ],
+        ans: 1,
+        exp: "Αν είναι ενεργοποιημένο το κουμπί Mute Audio στην καρτέλα Game, η Unity σβήνει όλους τους ήχους προεπισκόπησης."
+    },
+    {
+        q: "27. Πώς μπορούμε να μεγαλώσουμε ΟΛΑ τα pellets που πέφτουν στο παιχνίδι ταυτόχρονα;",
+        opts: [
+            "Αλλάζοντας το Scale μόνο ενός pellet την ώρα που πέφτει",
+            "Αλλάζοντας το Transform → Scale στο ίδιο το Prefab του Pellet μέσα στον φάκελο Assets",
+            "Αλλάζοντας το Size της Main Camera σε 50",
+            "Αυξάνοντας το spawnInterval"
+        ],
+        ans: 1,
+        exp: "Κάθε αλλαγή στο Prefab στα Assets κληρονομείται αυτόματα από όλα τα αντίγραφα που δημιουργεί ο Spawner."
+    },
+    {
+        q: "28. Τι κάνει ο τελεστής <code>isOpen = !isOpen;</code> στον κώδικα του animation;",
+        opts: [
+            "Κάνει τη μεταβλητή πάντα true",
+            "Αντιστρέφει την τιμή της boolean μεταβλητής (από true σε false και αντίστροφα)",
+            "Μηδενίζει το χρονόμετρο",
+            "Συγκρίνει δύο sprites"
+        ],
+        ans: 1,
+        exp: "Ο λογικός τελεστής άρνησης (!) εναλλάσσει την κατάσταση του στόματος σε κάθε χτύπο του χρονομέτρου."
+    },
+    {
+        q: "29. Γιατί γράφουμε <code>else if (moveX > 0) sr.flipX = false;</code> αντί για σκέτο <code>else</code>;",
+        opts: [
+            "Για να μην γυρίζει ο Pac-Man απότομα δεξιά όταν ο παίκτης αφήνει τα πλήκτρα (moveX == 0) ενώ κοιτούσε αριστερά",
+            "Επειδή η C# απαγορεύει το σκέτο else",
+            "Για να κινείται διαγώνια",
+            "Για να σταματάει το animation"
+        ],
+        ans: 0,
+        exp: "Έτσι διατηρείται ο τελευταίος προσανατολισμός του χαρακτήρα όταν σταματάει η κίνηση (moveX == 0)."
+    },
+    {
+        q: "30. Τι σημαίνει η ιδιότητα <code>[Header(\"Audio\")]</code> πάνω από μια public μεταβλητή;",
+        opts: [
+            "Δημιουργεί μια οπτική επικεφαλίδα οργάνωσης στον Inspector της Unity",
+            "Φορτώνει αυτόματα ένα αρχείο ήχου",
+            "Μετατρέπει τη μεταβλητή σε private",
+            "Εκτυπώνει μήνυμα στην Console"
+        ],
+        ans: 0,
+        exp: "Τα Attributes όπως το [Header(\"...\")] βελτιώνουν την αναγνωσιμότητα των πεδίων στον Inspector."
+    }
+];
+
+function renderQuiz() {
+    const form = document.getElementById('quiz-form');
+    form.innerHTML = '';
+    questions.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = 'q-card-' + idx;
+
+        let optionsHtml = '<div class="options">';
+        item.opts.forEach((opt, oIdx) => {
+            optionsHtml += `
+                <label>
+                    <input type="radio" name="q${idx}" value="${oIdx}">
+                    ${opt}
+                </label>
+            `;
+        });
+        optionsHtml += '</div>';
+
+        card.innerHTML = `
+            <div class="question-title">${item.q}</div>
+            ${optionsHtml}
+            <div class="feedback" id="fb-${idx}"></div>
+        `;
+        form.appendChild(card);
+    });
+}
+
+function gradeQuiz() {
+    let score = 0;
+    let unanswered = 0;
+
+    questions.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        const card = document.getElementById('q-card-' + idx);
+        const fb = document.getElementById('fb-' + idx);
+
+        card.classList.remove('correct', 'incorrect');
+        fb.classList.remove('ok', 'err');
+        fb.classList.add('show');
+
+        if (!selected) {
+            unanswered++;
+            card.classList.add('incorrect');
+            fb.classList.add('err');
+            fb.innerHTML = `<strong>Δεν απαντήθηκε.</strong> Σωστή απάντηση: <em>${item.opts[item.ans]}</em>. (${item.exp})`;
+        } else if (parseInt(selected.value) === item.ans) {
+            score++;
+            card.classList.add('correct');
+            fb.classList.add('ok');
+            fb.innerHTML = `<strong>✔ Σωστά!</strong> ${item.exp}`;
+        } else {
+            card.classList.add('incorrect');
+            fb.classList.add('err');
+            fb.innerHTML = `<strong>✘ Λάθος.</strong> Σωστή απάντηση: <em>${item.opts[item.ans]}</em>. (${item.exp})`;
+        }
+    });
+
+    const percent = Math.round((score / questions.length) * 100);
+    const resultBox = document.getElementById('result-box');
+    document.getElementById('score-title').textContent = `Τελικό Σκορ: ${score} / ${questions.length} (${percent}%)`;
+    document.getElementById('score-details').textContent = unanswered > 0
+        ? `Σωστές απαντήσεις: ${score} | Λανθασμένες: ${questions.length - score - unanswered} | Αναπάντητες: ${unanswered}`
+        : `Σωστές απαντήσεις: ${score} | Λανθασμένες: ${questions.length - score}`;
+
+    let msg = "";
+    if (percent >= 85) msg = "Εξαιρετική επίδοση! Κατέχεις πλήρως τη δομή ενός 2D παιχνιδιού στη Unity.";
+    else if (percent >= 60) msg = "Πολύ καλή προσπάθεια! Διάβασε τις επεξηγήσεις στα σημεία που έχασες και προχώρα στις ασκήσεις.";
+    else msg = "Χρειάζεται λίγη επανάληψη στις σημειώσεις του οδηγού. Δοκίμασε ξανά το quiz!";
+
+    document.getElementById('score-message').textContent = msg;
+    resultBox.style.display = 'block';
+    resultBox.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetQuiz() {
+    renderQuiz();
+    document.getElementById('result-box').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
